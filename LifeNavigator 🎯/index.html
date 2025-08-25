@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LifeNavigator — Prototype</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light topbar">
+    <div class="container-fluid px-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="brand d-flex align-items-center gap-2">
+          <div class="logo">🧭</div>
+          <div>
+            <div class="app-title">LifeNavigator</div>
+            <div class="app-sub">Focus • Flow • Finish</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 ms-auto">
+        <div class="search-wrap me-2">
+          <input id="searchInput" class="form-control form-control-sm" placeholder="Search tasks (press /)" />
+        </div>
+
+        <div>
+          <select id="labelFilter" class="form-select form-select-sm">
+            <option value="">All labels</option>
+            <option value="urgent">🔴 Urgent</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+
+        <div class="dropdown ms-2">
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+            🎨 Theme
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item theme-option" href="#" data-theme="light">Light</a></li>
+            <li><a class="dropdown-item theme-option" href="#" data-theme="dark">Dark</a></li>
+            <li><a class="dropdown-item theme-option" href="#" data-theme="gradient">Gradient</a></li>
+          </ul>
+        </div>
+
+        <button class="btn btn-sm btn-outline-primary ms-2" data-bs-toggle="modal" data-bs-target="#statsModal">
+          <i class="bi bi-bar-chart-line"></i> Stats
+        </button>
+
+        <div class="ms-2 avatar">SS</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main layout -->
+  <div class="d-flex full-height">
+    <!-- Sidebar -->
+    <aside class="sidebar p-3">
+      <div class="mb-3">
+        <button class="btn btn-success w-100" id="addBoardBtn"><i class="bi bi-plus-lg"></i> New Board (B)</button>
+      </div>
+      <div class="list-group mb-3" id="boardListNav"></div>
+
+      <div class="mb-2 mt-4 text-muted small">Utilities</div>
+      <div class="d-grid gap-2">
+        <button class="btn btn-outline-secondary btn-sm" id="openCalendar">📅 Calendar</button>
+        <button class="btn btn-outline-secondary btn-sm" id="openStats">📊 Dashboard</button>
+        <button class="btn btn-outline-danger btn-sm" id="clearStorage">🧹 Reset Prototype</button>
+      </div>
+      <div class="mt-auto small text-muted mt-4">LifeNavigator • Prototype</div>
+    </aside>
+
+    <!-- Boards area -->
+    <main class="flex-fill p-3 boards-area" id="boardsArea">
+      <div class="boards-scroll" id="boardsScroll" tabindex="0">
+        <!-- Boards rendered here -->
+      </div>
+    </main>
+
+    <!-- Task details panel (right) -->
+    <aside class="details-panel p-3" id="detailsPanel">
+      <div id="detailsEmpty" class="text-center text-muted">
+        <i class="bi bi-card-text" style="font-size:36px"></i>
+        <div class="mt-2">Select a task to view details</div>
+      </div>
+
+      <div id="detailsContent" class="d-none">
+        <div class="d-flex justify-content-between align-items-start">
+          <h5 id="detailTitle"></h5>
+          <div>
+            <button class="btn btn-sm btn-outline-danger" id="deleteTaskBtn"><i class="bi bi-trash"></i></button>
+          </div>
+        </div>
+
+        <div class="mt-2">
+          <div id="detailLabels" class="mb-2"></div>
+          <div id="detailDesc" class="mb-2"></div>
+          <div id="detailDeadline" class="mb-2"></div>
+
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="detailCompleted">
+            <label class="form-check-label" for="detailCompleted">Completed</label>
+          </div>
+
+          <div class="mt-3">
+            <button class="btn btn-primary btn-sm" id="editTaskBtn">Edit</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Floating Action Buttons -->
+  <button id="fabAddTask" class="fab fab-right btn btn-primary btn-lg" title="New Task (N)"><i class="bi bi-plus-lg"></i></button>
+  <button id="fabAddBoard" class="fab fab-left btn btn-success btn-lg" title="New Board (B)"><i class="bi bi-columns-gap"></i></button>
+
+  <!-- Modals -->
+
+  <!-- Add/Edit Board Modal -->
+  <div class="modal fade" id="boardModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form id="boardForm" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Create Board</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label">Board name</label>
+          <input id="boardName" class="form-control" required />
+          <label class="form-label mt-3">Color</label>
+          <input id="boardColor" type="color" class="form-control form-control-color" value="#78b0ff">
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Task Modal -->
+  <div class="modal fade" id="taskModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form id="taskForm" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Task</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input id="taskBoardId" type="hidden" />
+          <input id="taskId" type="hidden" />
+          <label class="form-label">Title</label>
+          <input id="taskTitle" class="form-control" required />
+          <label class="form-label mt-2">Description</label>
+          <textarea id="taskDesc" class="form-control" rows="3"></textarea>
+          <label class="form-label mt-2">Deadline</label>
+          <input id="taskDeadline" type="date" class="form-control" />
+          <label class="form-label mt-2">Label / Priority</label>
+          <select id="taskLabel" class="form-select">
+            <option value="">None</option>
+            <option value="urgent">🔴 Urgent</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Stats Modal -->
+  <div class="modal fade" id="statsModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Mini Dashboard</h5>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2">Total tasks: <span id="statTotal">0</span></div>
+          <div class="mb-3">Completed: <span id="statDone">0</span> • Pending: <span id="statPending">0</span></div>
+          <canvas id="statsChart" width="300" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS (bundle includes Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App JS -->
+  <script src="scripts.js"></script>
+</body>
+</html>
